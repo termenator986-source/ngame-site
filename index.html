@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGAME — Компьютерный клуб в Рязани</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&family=Montserrat+Alternates:wght@700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green: #00FF41;
+    --green-dim: #00CC33;
+    --green-glow: rgba(0,255,65,0.15);
+    --black: #0A0A0A;
+    --dark: #111111;
+    --card: #161616;
+    --border: rgba(0,255,65,0.2);
+    --text: #FFFFFF;
+    --muted: #888888;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* CURSOR */
+  body { cursor: none; }
+  #cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s;
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid var(--green);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.15s ease-out, width 0.2s, height 0.2s;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 4rem;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(0,255,65,0.08);
+  }
+  .logo {
+    font-family: 'Montserrat Alternates', sans-serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 4px;
+    text-shadow: 0 0 30px rgba(0,255,65,0.5);
+  }
+  .logo span { color: #fff; }
+  nav ul { list-style: none; display: flex; gap: 2.5rem; }
+  nav ul a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  nav ul a:hover { color: var(--green); }
+  .nav-cta {
+    background: var(--green);
+    color: #000 !important;
+    padding: 0.6rem 1.5rem;
+    font-weight: 700 !important;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s, box-shadow 0.2s !important;
+  }
+  .nav-cta:hover { background: #fff !important; box-shadow: 0 0 20px rgba(0,255,65,0.4) !important; }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,255,65,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,255,65,0.04) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: grid-pan 30s linear infinite;
+  }
+  @keyframes grid-pan { from { transform: translateY(0); } to { transform: translateY(60px); } }
+
+  .hero-glow {
+    position: absolute;
+    top: -200px; left: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(0,255,65,0.08) 0%, transparent 70%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:0.5;} 50%{opacity:1;} }
+
+  .hero-content { position: relative; z-index: 1; max-width: 800px; }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--green);
+    border: 1px solid var(--border);
+    padding: 0.4rem 1rem;
+    margin-bottom: 2rem;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    background: rgba(0,255,65,0.05);
+    animation: fadeUp 0.8s ease both;
+  }
+
+  h1 {
+    font-size: clamp(3.5rem, 9vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+    animation: fadeUp 0.8s 0.1s ease both;
+  }
+  h1 .accent { color: var(--green); text-shadow: 0 0 40px rgba(0,255,65,0.4); }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin: 2rem 0 3rem;
+    max-width: 500px;
+    line-height: 1.7;
+    animation: fadeUp 0.8s 0.2s ease both;
+  }
+
+  .hero-btns {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.8s 0.3s ease both;
+  }
+
+  .btn-primary {
+    background: var(--green);
+    color: #000;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    cursor: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-primary:hover { background: #fff; box-shadow: 0 0 30px rgba(0,255,65,0.5); transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 1rem 2.5rem;
+    border: 1px solid rgba(255,255,255,0.2);
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    cursor: none;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-secondary:hover { border-color: var(--green); color: var(--green); }
+
+  .hero-stats {
+    display: flex; gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+  .stat-num {
+    font-size: 2.2rem;
+    font-weight: 900;
+    color: var(--green);
+    display: block;
+    line-height: 1;
+  }
+  .stat-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+    display: block;
+  }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* SECTIONS */
+  section { padding: 6rem 4rem; }
+  .section-tag {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 4px;
+    color: var(--green);
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  h2 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .section-desc { color: var(--muted); font-size: 1rem; max-width: 500px; line-height: 1.7; margin-bottom: 3rem; }
+
+  /* ZONES */
+  #zones { background: var(--dark); }
+  .zones-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1.5px;
+    background: var(--border);
+    border: 1px solid var(--border);
+  }
+  .zone-card {
+    background: var(--dark);
+    padding: 2.5rem 2rem;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+  .zone-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 2px;
+    background: var(--green);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s;
+  }
+  .zone-card:hover { background: #1a1a1a; }
+  .zone-card:hover::before { transform: scaleX(1); }
+
+  .zone-num {
+    font-size: 4rem;
+    font-weight: 900;
+    color: rgba(0,255,65,0.08);
+    position: absolute;
+    top: 1rem; right: 1.5rem;
+    font-family: 'Montserrat Alternates', sans-serif;
+    line-height: 1;
+  }
+  .zone-icon {
+    font-size: 2rem;
+    margin-bottom: 1.2rem;
+    display: block;
+  }
+  .zone-name {
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0.5rem;
+  }
+  .zone-desc { color: var(--muted); font-size: 0.85rem; line-height: 1.6; margin-bottom: 1rem; }
+  .zone-price {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--green);
+    letter-spacing: 1px;
+  }
+
+  /* PRICING */
+  #pricing {}
+  .plans-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+  }
+  .plan-card {
+    background: var(--card);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2.5rem 2rem;
+    position: relative;
+    clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .plan-card:hover { border-color: var(--border); transform: translateY(-4px); }
+  .plan-card.featured {
+    border-color: var(--green);
+    background: linear-gradient(135deg, rgba(0,255,65,0.05) 0%, var(--card) 100%);
+  }
+  .plan-badge {
+    position: absolute; top: -1px; right: 2rem;
+    background: var(--green);
+    color: #000;
+    font-size: 0.65rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.3rem 0.8rem;
+  }
+  .plan-name {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .plan-price {
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .plan-price sup { font-size: 1.2rem; vertical-align: top; margin-top: 0.6rem; color: var(--green); }
+  .plan-unit { font-size: 0.75rem; color: var(--muted); margin-bottom: 1.5rem; }
+  .plan-features { list-style: none; margin-bottom: 2rem; }
+  .plan-features li {
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .plan-features li::before { content: '▸'; color: var(--green); font-size: 0.7rem; }
+  .plan-features li.active { color: #fff; }
+
+  /* TOURNAMENTS */
+  #tournaments { background: var(--dark); }
+  .tournament-list { display: flex; flex-direction: column; gap: 1px; background: var(--border); }
+  .tournament-item {
+    background: var(--dark);
+    display: grid;
+    grid-template-columns: 80px 1fr auto auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.8rem 2rem;
+    transition: background 0.2s;
+  }
+  .tournament-item:hover { background: #1a1a1a; }
+  .t-date {
+    text-align: center;
+    border: 1px solid var(--border);
+    padding: 0.8rem;
+  }
+  .t-day { font-size: 1.8rem; font-weight: 900; color: var(--green); line-height: 1; }
+  .t-month { font-size: 0.65rem; font-weight: 700; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+  .t-name { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .t-meta { font-size: 0.75rem; color: var(--muted); }
+  .t-prize {
+    font-size: 1.2rem;
+    font-weight: 900;
+    color: var(--green);
+    text-align: right;
+  }
+  .t-prize-label { font-size: 0.65rem; color: var(--muted); letter-spacing: 1px; }
+  .t-status {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.4rem 1rem;
+    border: 1px solid;
+  }
+  .t-status.open { color: var(--green); border-color: var(--green); background: rgba(0,255,65,0.05); }
+  .t-status.soon { color: #aaa; border-color: rgba(255,255,255,0.2); }
+
+  /* LOYALTY */
+  #loyalty {}
+  .loyalty-tiers {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+    overflow: hidden;
+  }
+  .tier {
+    padding: 2.5rem 1.5rem;
+    border-right: 1px solid var(--border);
+    text-align: center;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .tier:last-child { border-right: none; }
+  .tier:hover { background: rgba(0,255,65,0.03); }
+  .tier-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .tier-name {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .tier-req { font-size: 0.75rem; color: var(--muted); margin-bottom: 1.5rem; line-height: 1.5; }
+  .tier-bonus {
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: var(--green);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+  .tier-bonus-label { font-size: 0.65rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .tier.gold .tier-name { color: #FFD700; }
+  .tier.platinum .tier-name { color: #E5E4E2; }
+  .tier.vip .tier-name { color: var(--green); }
+
+  /* BOOKING */
+  #booking { background: var(--dark); }
+  .booking-wrap {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4rem;
+    align-items: center;
+  }
+  .booking-info h2 { margin-bottom: 1rem; }
+  .booking-info p { color: var(--muted); line-height: 1.8; margin-bottom: 2rem; }
+  .booking-contacts { display: flex; flex-direction: column; gap: 0.8rem; }
+  .contact-item {
+    display: flex; align-items: center; gap: 1rem;
+    font-size: 0.9rem;
+  }
+  .contact-icon {
+    width: 40px; height: 40px;
+    background: rgba(0,255,65,0.08);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .contact-label { font-size: 0.7rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; }
+  .contact-val { font-weight: 600; color: var(--green); }
+
+  .booking-form { background: var(--card); border: 1px solid rgba(255,255,255,0.06); padding: 2.5rem; }
+  .form-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.5rem; text-transform: uppercase; letter-spacing: 2px; }
+  .form-group { margin-bottom: 1.2rem; }
+  .form-group label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #fff;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 0.9rem;
+    padding: 0.8rem 1rem;
+    outline: none;
+    transition: border-color 0.2s;
+    appearance: none;
+  }
+  .form-group input:focus,
+  .form-group select:focus { border-color: var(--green); }
+  .form-group select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M6 8L0 0h12z' fill='%2300FF41'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 1rem center; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* MAP / FOOTER */
+  footer {
+    background: var(--black);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding: 4rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 4rem;
+    align-items: start;
+  }
+  .footer-logo {
+    font-family: 'Montserrat Alternates', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--green);
+    letter-spacing: 6px;
+    margin-bottom: 1rem;
+  }
+  .footer-desc { color: var(--muted); font-size: 0.85rem; max-width: 300px; line-height: 1.7; margin-bottom: 2rem; }
+  .footer-socials { display: flex; gap: 0.5rem; }
+  .social-btn {
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,255,255,0.1);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 700;
+    transition: all 0.2s;
+  }
+  .social-btn:hover { border-color: var(--green); color: var(--green); }
+  .footer-right { text-align: right; }
+  .footer-addr { color: var(--muted); font-size: 0.85rem; line-height: 2; }
+  .footer-addr strong { color: #fff; display: block; margin-bottom: 0.5rem; font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; }
+  .footer-copy { color: rgba(255,255,255,0.15); font-size: 0.7rem; margin-top: 3rem; text-align: center; padding-top: 2rem; border-top: 1px solid rgba(255,255,255,0.04); }
+
+  /* SCANLINES */
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.03) 2px, rgba(0,0,0,0.03) 4px);
+    pointer-events: none;
+    z-index: 9000;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--black); }
+  ::-webkit-scrollbar-thumb { background: var(--green); }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    nav ul { display: none; }
+    section, #hero { padding: 5rem 1.5rem; }
+    .booking-wrap { grid-template-columns: 1fr; }
+    .loyalty-tiers { grid-template-columns: repeat(2, 1fr); }
+    .tournament-item { grid-template-columns: 60px 1fr; }
+    .t-prize, .t-status { display: none; }
+    footer { grid-template-columns: 1fr; }
+    .footer-right { text-align: left; }
+    body { cursor: auto; }
+    #cursor, #cursor-ring { display: none; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">N<span>GAME</span></div>
+  <ul>
+    <li><a href="#zones">Зоны</a></li>
+    <li><a href="#pricing">Тарифы</a></li>
+    <li><a href="#tournaments">Турниры</a></li>
+    <li><a href="#loyalty">Лояльность</a></li>
+    <li><a href="#booking" class="nav-cta">Забронировать</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <span class="hero-tag">⚡ Компьютерный клуб · Рязань</span>
+    <h1>PLAY<br><span class="accent">HARD.</span><br>WIN MORE.</h1>
+    <p class="hero-sub">Топовые ПК, мощные консоли и настоящая атмосфера победы. NGAME — место, где рождаются чемпионы Рязани.</p>
+    <div class="hero-btns">
+      <a href="#booking" class="btn-primary">Забронировать место</a>
+      <a href="#zones" class="btn-secondary">Смотреть зоны</a>
+    </div>
+    <div class="hero-stats">
+      <div><span class="stat-num">60+</span><span class="stat-label">ПК мест</span></div>
+      <div><span class="stat-num">144Hz</span><span class="stat-label">Мониторы</span></div>
+      <div><span class="stat-num">24/7</span><span class="stat-label">Работаем</span></div>
+      <div><span class="stat-num">RTX</span><span class="stat-label">Видеокарты</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ZONES -->
+<section id="zones">
+  <div class="section-tag">// 02. Игровые зоны</div>
+  <h2>Выбери<br><span style="color:var(--green)">свою арену</span></h2>
+  <p class="section-desc">Каждая зона заточена под конкретный формат игры — от киберспорта до расслабленного гейминга.</p>
+  <div class="zones-grid">
+    <div class="zone-card">
+      <span class="zone-num">01</span>
+      <span class="zone-icon">🖥</span>
+      <div class="zone-name">Pro Zone</div>
+      <p class="zone-desc">RTX 4070, 165Hz IPS, топовые периферия. Для тех, кто играет на победу.</p>
+      <span class="zone-price">от 120 ₽/час</span>
+    </div>
+    <div class="zone-card">
+      <span class="zone-num">02</span>
+      <span class="zone-icon">🎯</span>
+      <div class="zone-name">Cyber Zone</div>
+      <p class="zone-desc">Выделенные ПК для CS2, Valorant, Dota 2. Стабильный пинг, 240Hz.</p>
+      <span class="zone-price">от 100 ₽/час</span>
+    </div>
+    <div class="zone-card">
+      <span class="zone-num">03</span>
+      <span class="zone-icon">🎮</span>
+      <div class="zone-name">Console Zone</div>
+      <p class="zone-desc">PS5, Xbox Series X. Огромные экраны, диваны, атмосфера.</p>
+      <span class="zone-price">от 80 ₽/час</span>
+    </div>
+    <div class="zone-card">
+      <span class="zone-num">04</span>
+      <span class="zone-icon">🥽</span>
+      <div class="zone-name">VR Arena</div>
+      <p class="zone-desc">Полное погружение в виртуальную реальность. Meta Quest 3, Valve Index.</p>
+      <span class="zone-price">от 200 ₽/30 мин</span>
+    </div>
+    <div class="zone-card">
+      <span class="zone-num">05</span>
+      <span class="zone-icon">👥</span>
+      <div class="zone-name">Party Room</div>
+      <p class="zone-desc">Приватная комната до 10 человек. Идеально для команд и дней рождения.</p>
+      <span class="zone-price">от 600 ₽/час</span>
+    </div>
+    <div class="zone-card">
+      <span class="zone-num">06</span>
+      <span class="zone-icon">🎙</span>
+      <div class="zone-name">Stream Booth</div>
+      <p class="zone-desc">Профессиональное оборудование для стриминга и контента. RGB, кольцевой свет.</p>
+      <span class="zone-price">от 150 ₽/час</span>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-tag">// 03. Тарифы</div>
+  <h2>Честные<br><span style="color:var(--green)">цены</span></h2>
+  <p class="section-desc">Без скрытых платежей. Чем больше играешь — тем выгоднее.</p>
+  <div class="plans-grid">
+    <div class="plan-card">
+      <div class="plan-name">Старт</div>
+      <div class="plan-price"><sup>₽</sup>60</div>
+      <div class="plan-unit">в час · стандарт</div>
+      <ul class="plan-features">
+        <li class="active">GTX 1660 / 144Hz</li>
+        <li class="active">Все игры Steam</li>
+        <li class="active">Наушники, клавиш.</li>
+        <li>Приоритетное бронь</li>
+        <li>Бонусные баллы х1</li>
+      </ul>
+      <a href="#booking" class="btn-secondary" style="font-size:0.75rem;padding:0.7rem 1.5rem;display:block;text-align:center;">Выбрать</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Хит</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>₽</sup>100</div>
+      <div class="plan-unit">в час · Pro Zone</div>
+      <ul class="plan-features">
+        <li class="active">RTX 4070 / 165Hz IPS</li>
+        <li class="active">Все игры + подписки</li>
+        <li class="active">Pro периферия</li>
+        <li class="active">Приоритетное бронь</li>
+        <li class="active">Бонусные баллы х2</li>
+      </ul>
+      <a href="#booking" class="btn-primary" style="font-size:0.75rem;padding:0.7rem 1.5rem;display:block;text-align:center;">Выбрать</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Night</div>
+      <div class="plan-price"><sup>₽</sup>300</div>
+      <div class="plan-unit">ночь с 23:00 до 08:00</div>
+      <ul class="plan-features">
+        <li class="active">Любая зона</li>
+        <li class="active">Неограниченное время</li>
+        <li class="active">Тихая атмосфера</li>
+        <li class="active">Кофе/чай включён</li>
+        <li>Бонусные баллы х1.5</li>
+      </ul>
+      <a href="#booking" class="btn-secondary" style="font-size:0.75rem;padding:0.7rem 1.5rem;display:block;text-align:center;">Выбрать</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-name">Абонемент</div>
+      <div class="plan-price"><sup>₽</sup>1500</div>
+      <div class="plan-unit">20 часов · действует 30 дней</div>
+      <ul class="plan-features">
+        <li class="active">75 ₽/час (выгода 25%)</li>
+        <li class="active">Все зоны включены</li>
+        <li class="active">Заморозка 1 раз</li>
+        <li class="active">Бонусные баллы х3</li>
+        <li class="active">Скидка в баре 10%</li>
+      </ul>
+      <a href="#booking" class="btn-secondary" style="font-size:0.75rem;padding:0.7rem 1.5rem;display:block;text-align:center;">Купить</a>
+    </div>
+  </div>
+</section>
+
+<!-- TOURNAMENTS -->
+<section id="tournaments">
+  <div class="section-tag">// 04. Турниры</div>
+  <h2>Ближайшие<br><span style="color:var(--green)">события</span></h2>
+  <p class="section-desc">Регулярные турниры с призовыми фондами. Докажи, что ты лучший в Рязани.</p>
+  <div class="tournament-list">
+    <div class="tournament-item">
+      <div class="t-date"><div class="t-day">14</div><div class="t-month">Июн</div></div>
+      <div><div class="t-name">CS2 — Рязань Квалификация</div><div class="t-meta">5x5 · 16 команд · Pro Zone</div></div>
+      <div><div class="t-prize">5 000 ₽</div><div class="t-prize-label">Призовой</div></div>
+      <div class="t-status open">Открыт</div>
+    </div>
+    <div class="tournament-item">
+      <div class="t-date"><div class="t-day">21</div><div class="t-month">Июн</div></div>
+      <div><div class="t-name">Valorant Night Cup</div><div class="t-meta">5x5 · 8 команд · ночной формат</div></div>
+      <div><div class="t-prize">3 000 ₽</div><div class="t-prize-label">Призовой</div></div>
+      <div class="t-status open">Открыт</div>
+    </div>
+    <div class="tournament-item">
+      <div class="t-date"><div class="t-day">28</div><div class="t-month">Июн</div></div>
+      <div><div class="t-name">Dota 2 — Summer League</div><div class="t-meta">5x5 · групповой этап · 1 месяц</div></div>
+      <div><div class="t-prize">10 000 ₽</div><div class="t-prize-label">Призовой</div></div>
+      <div class="t-status soon">Скоро</div>
+    </div>
+    <div class="tournament-item">
+      <div class="t-date"><div class="t-day">05</div><div class="t-month">Июл</div></div>
+      <div><div class="t-name">FIFA 25 — 1 на 1</div><div class="t-meta">Соло · 32 участника · Console Zone</div></div>
+      <div><div class="t-prize">2 000 ₽</div><div class="t-prize-label">Призовой</div></div>
+      <div class="t-status soon">Скоро</div>
+    </div>
+  </div>
+  <div style="margin-top:2rem;">
+    <a href="#booking" class="btn-primary">Зарегистрироваться на турнир</a>
+  </div>
+</section>
+
+<!-- LOYALTY -->
+<section id="loyalty">
+  <div class="section-tag">// 05. Программа лояльности</div>
+  <h2>Играй больше —<br><span style="color:var(--green)">получай больше</span></h2>
+  <p class="section-desc">За каждый час начисляются баллы. Меняй их на скидки, бесплатные сессии и мерч.</p>
+  <div class="loyalty-tiers">
+    <div class="tier">
+      <span class="tier-icon">🥉</span>
+      <div class="tier-name">Bronze</div>
+      <div class="tier-req">0 — 500 часов<br>1 балл = 1 ₽</div>
+      <span class="tier-bonus">×1</span>
+      <span class="tier-bonus-label">Множитель баллов</span>
+    </div>
+    <div class="tier gold">
+      <span class="tier-icon">🥇</span>
+      <div class="tier-name">Gold</div>
+      <div class="tier-req">500 — 2000 часов<br>1 балл = 1 ₽</div>
+      <span class="tier-bonus">×2</span>
+      <span class="tier-bonus-label">Множитель баллов</span>
+    </div>
+    <div class="tier platinum">
+      <span class="tier-icon">💎</span>
+      <div class="tier-name">Platinum</div>
+      <div class="tier-req">2000 — 5000 часов<br>+10% скидка всегда</div>
+      <span class="tier-bonus">×3</span>
+      <span class="tier-bonus-label">Множитель баллов</span>
+    </div>
+    <div class="tier vip">
+      <span class="tier-icon">👑</span>
+      <div class="tier-name">VIP</div>
+      <div class="tier-req">5000+ часов<br>+20% скидка всегда</div>
+      <span class="tier-bonus">×5</span>
+      <span class="tier-bonus-label">Множитель баллов</span>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="booking">
+  <div class="booking-wrap">
+    <div class="booking-info">
+      <div class="section-tag">// 06. Бронирование</div>
+      <h2>Займи место<br><span style="color:var(--green)">прямо сейчас</span></h2>
+      <p>Забронируй место онлайн и избегай очередей. Мы подтвердим бронь в течение 5 минут.</p>
+      <div class="booking-contacts">
+        <div class="contact-item">
+          <div class="contact-icon">📍</div>
+          <div><div class="contact-label">Адрес</div><div class="contact-val">г. Рязань, ул. Примерная, 42</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">📞</div>
+          <div><div class="contact-label">Телефон</div><div class="contact-val">+7 (4912) 00-00-00</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">💬</div>
+          <div><div class="contact-label">Telegram</div><div class="contact-val">@ngame_rzn</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="contact-icon">🕐</div>
+          <div><div class="contact-label">Режим работы</div><div class="contact-val">24/7 без выходных</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="booking-form">
+      <div class="form-title">// Онлайн-бронь</div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Имя</label>
+          <input type="text" placeholder="Твой никнейм">
+        </div>
+        <div class="form-group">
+          <label>Телефон</label>
+          <input type="tel" placeholder="+7 (___) ___-__-__">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Зона</label>
+          <select>
+            <option>Pro Zone</option>
+            <option>Cyber Zone</option>
+            <option>Console Zone</option>
+            <option>VR Arena</option>
+            <option>Party Room</option>
+            <option>Stream Booth</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Дата и время</label>
+          <input type="datetime-local">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Длительность</label>
+        <select>
+          <option>1 час</option>
+          <option>2 часа</option>
+          <option>3 часа</option>
+          <option>Ночная сессия (23:00–08:00)</option>
+          <option>Весь день</option>
+        </select>
+      </div>
+      <button class="btn-primary" style="width:100%;margin-top:0.5rem;font-size:0.85rem;" onclick="this.textContent='✔ Заявка отправлена!';this.style.background='#fff';">
+        Отправить заявку ▸
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">NGAME</div>
+    <p class="footer-desc">Лучший компьютерный клуб Рязани. Топовые ПК, честные цены, настоящая атмосфера победы.</p>
+    <div class="footer-socials">
+      <a class="social-btn" href="#">TG</a>
+      <a class="social-btn" href="#">VK</a>
+      <a class="social-btn" href="#">YT</a>
+      <a class="social-btn" href="#">IG</a>
+    </div>
+  </div>
+  <div class="footer-right">
+    <div class="footer-addr">
+      <strong>Адрес</strong>
+      г. Рязань, ул. Примерная, 42<br>
+      м. Центр · 5 мин пешком<br><br>
+      <strong>Контакты</strong>
+      +7 (4912) 00-00-00<br>
+      info@ngame-rzn.ru<br>
+      @ngame_rzn
+    </div>
+  </div>
+</footer>
+<div class="footer-copy">© 2024 NGAME — Компьютерный клуб в Рязани. Все права защищены.</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cursor.style.left = mx + 'px'; cursor.style.top = my + 'px'; });
+  function animateRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animateRing); }
+  animateRing();
+  document.querySelectorAll('a,button').forEach(el => { el.addEventListener('mouseenter', () => { cursor.style.width = '20px'; cursor.style.height = '20px'; ring.style.width = '50px'; ring.style.height = '50px'; }); el.addEventListener('mouseleave', () => { cursor.style.width = '12px'; cursor.style.height = '12px'; ring.style.width = '36px'; ring.style.height = '36px'; }); });
+
+  // Scroll animations
+  const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) { e.target.style.opacity = 1; e.target.style.transform = 'translateY(0)'; } }); }, { threshold: 0.1 });
+  document.querySelectorAll('.zone-card, .plan-card, .tournament-item, .tier, .booking-form').forEach(el => { el.style.opacity = 0; el.style.transform = 'translateY(20px)'; el.style.transition = 'opacity 0.5s ease, transform 0.5s ease'; observer.observe(el); });
+</script>
+</body>
+</html>
